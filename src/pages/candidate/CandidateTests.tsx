@@ -24,6 +24,7 @@ interface Code {
 export default function CandidateTests() {
   const navigate = useNavigate();
   const [codes, setCodes] = useState<Code[]>([]);
+  const [testDurations, setTestDurations] = useState<Record<string, number>>({});
   const [results, setResults] = useState<any[]>([]);
   const [candidateProfile, setCandidateProfile] = useState<any>(null);
   const [showStartModal, setShowStartModal] = useState(false);
@@ -66,7 +67,22 @@ export default function CandidateTests() {
       .select("*")
       .ilike("candidate_email", candidateEmail)
       .order("created_at", { ascending: false });
-    setCodes(sortCodes((c as any) || []));
+    const loadedCodes = ((c as any) || []) as Code[];
+    setCodes(sortCodes(loadedCodes));
+
+    const assignedTestIds = Array.from(new Set(loadedCodes.flatMap((code) => code.assigned_tests || []).filter(Boolean)));
+    if (assignedTestIds.length > 0) {
+      const { data: instruments } = await supabase
+        .from("test_instruments")
+        .select("id, duration_minutes")
+        .in("id", assignedTestIds);
+      setTestDurations((instruments || []).reduce((durations: Record<string, number>, instrument: any) => {
+        durations[instrument.id] = Number(instrument.duration_minutes) || 0;
+        return durations;
+      }, {}));
+    } else {
+      setTestDurations({});
+    }
 
     // Get candidate profile to get candidate_id
     const { data: profile } = await supabase.from("candidate_profiles").select("*").eq("email", session.user.email).maybeSingle();
@@ -324,6 +340,8 @@ export default function CandidateTests() {
               const done = c.test_completed_at || c.status === "completed";
               const expired = c.expires_at && new Date(c.expires_at) < new Date();
               const canStart = !done && !expired;
+              const assignedTestIds = (c.assigned_tests || []).filter(Boolean);
+              const estimatedMinutes = assignedTestIds.reduce((total, id) => total + (testDurations[id] || 0), 0);
               return (
                 <div
                   key={c.id}
@@ -350,12 +368,12 @@ export default function CandidateTests() {
                   </div>
                   <div className="grid gap-2 rounded-lg border border-border/70 bg-muted/20 p-3 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 text-muted-foreground"><Clock className="h-3.5 w-3.5" />Berlaku hingga</span>
-                      <span className="font-medium">{fmtDate(c.expires_at)}</span>
+                      <span className="inline-flex items-center gap-1 text-muted-foreground"><ClipboardList className="h-3.5 w-3.5" />Jumlah tes</span>
+                      <span className="font-medium">{assignedTestIds.length}</span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 text-muted-foreground"><ClipboardList className="h-3.5 w-3.5" />Jumlah alat tes</span>
-                      <span className="font-medium">{(c.assigned_tests || []).length || "Paket"}</span>
+                      <span className="inline-flex items-center gap-1 text-muted-foreground"><Clock className="h-3.5 w-3.5" />Estimasi waktu</span>
+                      <span className="font-medium">{estimatedMinutes > 0 ? `${estimatedMinutes} menit` : "Belum tersedia"}</span>
                     </div>
                     {done && (
                       <div className="flex items-center justify-between gap-2 text-green-600">
