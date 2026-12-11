@@ -115,10 +115,6 @@ export default function CandidateTests() {
     } catch { /* ignore */ }
 
 
-    const expiresText = code.expires_at
-      ? new Date(code.expires_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })
-      : "—";
-
     const res = await Swal.fire({
       title: "Siap Memulai Tes Psikologi?",
       html: `
@@ -136,7 +132,6 @@ export default function CandidateTests() {
           <div style="background:hsl(var(--muted));border-radius:12px;padding:12px;margin-bottom:14px">
             <div style="font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.5px">Posisi</div>
             <div style="font-weight:600;margin-top:4px">${code.position || "Tes Psikologi"}</div>
-            <div style="font-size:12px;opacity:.7;margin-top:6px">Berlaku hingga ${expiresText}</div>
           </div>
           <div style="background:rgba(234,179,8,.10);border:1px solid rgba(234,179,8,.35);border-radius:12px;padding:12px">
             <div style="font-weight:700;margin-bottom:6px;color:#f59e0b">⚠ Aturan Anti-Cheat</div>
