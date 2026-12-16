@@ -598,7 +598,7 @@ export default function CandidateProfile() {
     <CandidateLayout>
       <div className="min-h-full w-full flex flex-col bg-muted/20">
         {/* Header - Sticky Controls */}
-        <div className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
+        <div className="border-b border-border bg-background/95">
           <div className="mx-auto w-full max-w-[96rem] px-4 py-4 md:px-6 lg:px-8">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-start gap-3">
@@ -638,8 +638,13 @@ export default function CandidateProfile() {
               </div>
             </div>
 
-            {/* Tabs Navigation */}
-            <div className="mt-4 flex gap-2 overflow-x-auto rounded-xl border border-border bg-card p-2 shadow-sm">
+          </div>
+        </div>
+
+        {/* Keep only the profile sections pinned; the title and progress scroll away. */}
+        <div className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
+          <div className="mx-auto w-full max-w-[96rem] px-4 py-2 md:px-6 lg:px-8">
+            <div className="flex gap-2 overflow-x-auto rounded-xl border border-border bg-card p-2 shadow-sm">
               {tabs.map((tab) => (
                 <button
                   key={tab.value}
@@ -658,8 +663,8 @@ export default function CandidateProfile() {
           </div>
         </div>
 
-        {/* Main Content - Scrollable */}
-        <div className="flex-1 w-full px-4 py-6 md:px-6 lg:px-8 overflow-y-auto">
+        {/* Main content scrolls with the page below the pinned section tabs. */}
+        <div className="w-full px-4 py-6 md:px-6 lg:px-8">
 
         {/* TAB: Personal Data */}
         {activeTab === "personal" && (

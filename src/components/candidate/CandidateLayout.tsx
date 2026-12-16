@@ -148,7 +148,7 @@ export default function CandidateLayout({ children }: { children: ReactNode }) {
       {/* Sidebar */}
       <aside
         ref={sidebarRef}
-        className={`fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 w-64 ${desktopWidth} lg:translate-x-0 ${mobileTransform} transform transition-all duration-300 ease-in-out bg-gradient-to-br from-slate-900 to-slate-800 text-slate-100 shadow-lg flex flex-col h-screen pt-[env(safe-area-inset-top)] pb-[calc(1rem+env(safe-area-inset-bottom))]`}
+        className={`fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 box-border w-64 ${desktopWidth} lg:translate-x-0 ${mobileTransform} transform transition-all duration-300 ease-in-out bg-gradient-to-br from-slate-900 to-slate-800 text-slate-100 shadow-lg flex flex-col h-[100dvh] max-h-[100dvh] min-h-0 pt-[env(safe-area-inset-top)] pb-[calc(1rem+env(safe-area-inset-bottom))]`}
       >
         <div className="p-3 border-b border-slate-700 flex items-center justify-between gap-2">
           <button
@@ -187,7 +187,7 @@ export default function CandidateLayout({ children }: { children: ReactNode }) {
           )}
         </div>
 
-        <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
+        <nav className="min-h-0 flex-1 overflow-y-auto p-2 space-y-1">
           {nav.map((n) => {
             const active = location.pathname.startsWith(n.to);
             const Icon = n.icon;
@@ -211,7 +211,7 @@ export default function CandidateLayout({ children }: { children: ReactNode }) {
           })}
         </nav>
 
-        <div className="p-2 border-t border-slate-700">
+        <div className="shrink-0 p-2 border-t border-slate-700">
           {!collapsed && (
             <div className="px-3 py-2 text-xs text-slate-300 truncate">{email}</div>
           )}
