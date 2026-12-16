@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Copy, Search, Pencil, X } from "lucide-react";
+import { Plus, Trash2, Copy, Search, Pencil, X, ChevronsUpDown, Check } from "lucide-react";
 import Swal from "sweetalert2";
 import AdminLayout from "@/components/admin/AdminLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 const SWAL_THEME = () => ({
   background: "hsl(var(--card))",
@@ -47,6 +49,8 @@ const ActivationCodes = () => {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [candidatePickerOpen, setCandidatePickerOpen] = useState(false);
+  const [candidateSearch, setCandidateSearch] = useState("");
 
   // Filter states
   const [filterStatus, setFilterStatus] = useState<string>("all");
@@ -109,7 +113,7 @@ const ActivationCodes = () => {
     return "PSY" + Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
   };
 
-  const openAdd = () => { setForm(emptyForm); setShowForm(true); };
+  const openAdd = () => { setForm(emptyForm); setCandidateSearch(""); setCandidatePickerOpen(false); setShowForm(true); };
   const openEdit = (c: CodeRow) => {
     const matchedCand = candidatesList.find(x => x.email === c.candidate_email);
     // try to match position to a job vacancy
@@ -125,6 +129,8 @@ const ActivationCodes = () => {
       assigned_tests: c.assigned_tests || [],
       is_used: c.is_used,
     });
+    setCandidateSearch("");
+    setCandidatePickerOpen(false);
     setShowForm(true);
   };
 
@@ -425,12 +431,70 @@ const ActivationCodes = () => {
               {!form.id && (
                 <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-2">
                   <label className="text-xs font-semibold text-primary uppercase tracking-wider">Pilih dari Data Kandidat</label>
-                  <select value={form.candidate_id} onChange={(e) => onPickCandidate(e.target.value)} className={input}>
-                    <option value="">— Isi manual —</option>
-                    {candidatesList.map(c => (
-                      <option key={c.id} value={c.id}>{c.name} ({c.email}){c.position ? ` · ${c.position}` : ""}</option>
-                    ))}
-                  </select>
+                  <Popover open={candidatePickerOpen} onOpenChange={setCandidatePickerOpen}>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        role="combobox"
+                        aria-expanded={candidatePickerOpen}
+                        className={`${input} flex items-center justify-between text-left`}
+                      >
+                        <span className={form.candidate_id ? "text-foreground" : "text-muted-foreground"}>
+                          {form.candidate_id
+                            ? (() => {
+                                const selected = candidatesList.find(candidate => candidate.id === form.candidate_id);
+                                return selected ? `${selected.name} (${selected.email})` : "Pilih kandidat...";
+                              })()
+                            : "Pilih kandidat atau isi manual..."}
+                        </span>
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 text-muted-foreground" />
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      align="start"
+                      className="w-[var(--radix-popover-trigger-width)] min-w-[280px] p-0"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <Command>
+                        <CommandInput
+                          value={candidateSearch}
+                          onValueChange={setCandidateSearch}
+                          placeholder="Ketik nama, email, atau posisi..."
+                        />
+                        <CommandList>
+                          <CommandEmpty>Kandidat tidak ditemukan.</CommandEmpty>
+                          <CommandItem
+                            value="isi manual"
+                            onSelect={() => {
+                              onPickCandidate("");
+                              setCandidatePickerOpen(false);
+                              setCandidateSearch("");
+                            }}
+                          >
+                            <Check className={`mr-2 h-4 w-4 ${form.candidate_id ? "opacity-0" : "opacity-100"}`} />
+                            — Isi manual —
+                          </CommandItem>
+                          {candidatesList.map(candidate => (
+                            <CommandItem
+                              key={candidate.id}
+                              value={`${candidate.name} ${candidate.email} ${candidate.position || ""}`}
+                              onSelect={() => {
+                                onPickCandidate(candidate.id);
+                                setCandidatePickerOpen(false);
+                                setCandidateSearch("");
+                              }}
+                            >
+                              <Check className={`mr-2 h-4 w-4 ${form.candidate_id === candidate.id ? "opacity-100" : "opacity-0"}`} />
+                              <span className="min-w-0">
+                                <span className="block truncate">{candidate.name}</span>
+                                <span className="block truncate text-xs text-muted-foreground">{candidate.email}{candidate.position ? ` · ${candidate.position}` : ""}</span>
+                              </span>
+                            </CommandItem>
+                          ))}
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                   <p className="text-[11px] text-muted-foreground">Memilih kandidat akan mengisi otomatis nama, email, dan posisi. Anda masih bisa mengubahnya.</p>
                 </div>
               )}
